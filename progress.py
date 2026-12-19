@@ -77,6 +77,7 @@ def animation():
             log("[" + "\033[32mOK\033[0m" + f"]{run_name}...Done")
             break
 
+# 初期化処理
 def CLI_progress_init():
     global thread_animation, stop_event, rows
 
@@ -90,6 +91,7 @@ def CLI_progress_init():
     stop_event = threading.Event()
     print(f"\033[1;{rows - 1}r", end="", flush=True)
 
+# 実行処理
 def CLI_progress_run():
     if thread_animation is None:
         logging.warning("CLI-Progress not initialized")
@@ -105,10 +107,26 @@ def CLI_progress_run():
 
     thread_animation.start()
 
+# 停止処理
 def CLI_progress_stop():
+    if thread_animation is None or stop_event is None:
+        logging.warning("CLI-Progress not initialized")
+        return
+
     try:
         stop_event.set()
-        thread_animation.join()
+
+        if thread_animation.ident is not None:
+            thread_animation.join()
+
     finally:
-        print("\033[r", end="", flush=True)
-        print(f"\033[{rows};1H\033[2K", end="", flush=True)
+        with print_lock:
+            print(
+                f"\033[s"
+                f"\033[{rows};1H"
+                f"\033[2K"
+                f"\033[r"
+                f"\033[u",
+                end="",
+                flush=True
+            )
