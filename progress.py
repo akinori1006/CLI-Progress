@@ -1,22 +1,41 @@
 """progress.py"""
 
-import threading,shutil
+import threading,shutil,sys
+import logging
+
+thread_animation = None
+stop_event = None
 
 rows = shutil.get_terminal_size().lines
 
+print_lock = threading.Lock()
+
+class CLIHandler(logging.StreamHandler):
+    def emit(self, record):
+        with print_lock:
+            super().emit(record)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="[%(levelname)s] %(message)s",
+    handlers=[CLIHandler(sys.stdout)]
+)
+
 def log(sentence):
-    print(sentence, flush=True)
+    with print_lock:
+        print(sentence, flush=True)
 
 def progress_log(sentence):
-    print(
-    f"\033[s"
-    f"\033[{rows};1H"
-    f"\033[2K"
-    f"{sentence}"
-    f"\033[u",
-    end="",
-    flush=True
-    )
+    with print_lock:
+        print(
+            f"\033[s"
+            f"\033[{rows};1H"
+            f"\033[2K"
+            f"{sentence}"
+            f"\033[u",
+            end="",
+            flush=True
+        )
 
 def animation():
     i = 0
@@ -24,11 +43,11 @@ def animation():
     dots = [".    ","..   ","...  ",".... ","....."]
 
     if globals().get("running_now") is None:
-        log("[" + "\033[33mcaution\033[0m" + "]Insufficient information")
+        logging.warning("Insufficient information")
     if any(globals().get(name) is None for name in ["max_num","now_num"]):
-        log("[" + "\033[33mcaution\033[0m" + "]Insufficient information")
+        logging.warning("Insufficient information")
     elif max_num == 0:
-        log("[" + "\033[31mwarning\033[0m" + "]Division by zero")
+        logging.warning("Division by zero")
 
     while True:
         if globals().get("running_now") is None:
@@ -56,11 +75,15 @@ def animation():
 
         if stop_event.wait(0.5):
             log("[" + "\033[32mOK\033[0m" + f"]{run_name}...Done")
-            print("\033[r", end="", flush=True)
             break
 
 def CLI_progress_init():
     global thread_animation, stop_event, rows
+
+    if thread_animation is not None:
+        if thread_animation.is_alive():
+            logging.warning("Animation already running")
+            return
 
     rows = shutil.get_terminal_size().lines
     thread_animation = threading.Thread(target=animation,daemon=True)
@@ -68,6 +91,18 @@ def CLI_progress_init():
     print(f"\033[1;{rows - 1}r", end="", flush=True)
 
 def CLI_progress_run():
+    if thread_animation is None:
+        logging.warning("CLI-Progress not initialized")
+        return
+
+    if thread_animation.is_alive():
+        logging.warning("Animation already running")
+        return
+
+    if thread_animation.ident is not None:
+        logging.warning("Reinitialization required")
+        return
+
     thread_animation.start()
 
 def CLI_progress_stop():

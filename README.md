@@ -27,24 +27,24 @@ Python 3
 
 めんどくさいなら入れなくていいです。警告出て代替表示になるだけです。
 
-### 初期化
+### 初期化と実行
 
 ```python
-thread_animation = threading.Thread(target=animation, daemon=True)
-stop_event = threading.Event()
-```
+CLI_progress_init()
 
-### 開始
+running_now = "Processing"
+max_num = 100
+now_num = 0
 
-```python
-thread_animation.start()
-```
+CLI_progress_run()
 
-### 終了
+try:
+    for i in range(100):
+        time.sleep(0.1)
+        now_num = i + 1
 
-```python
-stop_event.set()
-thread_animation.join()
+finally:
+    CLI_progress_stop()
 ```
 
 ## 動作例
