@@ -97,6 +97,12 @@ def CLI_progress_init():
 
 # 実行処理
 def CLI_progress_run():
+    print(
+        f"\033[1;{rows - 1}r"
+        f"\033[{rows - 1};1H"
+        f"\n", end="",
+        flush=True
+        )
     if thread_animation is None:
         logging.warning("CLI-Progress not initialized")
         return
