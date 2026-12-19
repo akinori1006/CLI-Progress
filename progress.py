@@ -1,6 +1,10 @@
 """progress.py"""
+# pylint: disable=undefined-variable
+# うるさい
 
-import threading,shutil,sys
+import threading
+import shutil
+import sys
 import logging
 
 thread_animation = None

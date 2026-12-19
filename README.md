@@ -9,12 +9,16 @@
 - ゼロ除算対策
 - 警告・終了表示
 - マルチスレッドによる並行動作
+- ターミナル最下行への進捗表示の固定
+- loggingとの連携
+- Lockによる出力の排他制御
+- スレッドの二重起動防止
 
 ## 動作環境
 
-Python 3
-
-追加ライブラリ不要
+- Python 3
+- ANSIエスケープシーケンス対応ターミナル
+- 追加ライブラリ不要
 
 ## 使用方法
 使いたいプログラム中に.pyの中身丸コピして以下の変数に必要な情報をぶち込んでください。
@@ -56,7 +60,7 @@ finally:
 進捗情報がない場合
 
 ```text
-[caution]Insufficient information
+[WARNING] Insufficient information
 [∵]Initializing...  --%
 ```
 
